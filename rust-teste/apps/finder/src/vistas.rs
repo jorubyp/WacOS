@@ -45,6 +45,10 @@ pub fn load_tag_items() {
         // discos fixos, removíveis e de rede, na ordem das letras
         let drives = unsafe { comum::windows::Win32::Storage::FileSystem::GetLogicalDrives() };
         for d in 0..26 {
+            let hidden = is_drive_hidden((b'A' + d) as char);
+            if hidden.unwrap() {
+                continue;
+            }
             if drives & (1 << d) == 0 {
                 continue;
             }

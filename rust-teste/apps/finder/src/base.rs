@@ -203,6 +203,15 @@ pub fn same_folder_as(paths: &[String]) -> Vec<String> {
     let par = parent(p0);
     paths.iter().filter(|p| same_path(&parent(p), &par)).cloned().collect()
 }
+
+pub fn is_drive_hidden(drive_letter: char) -> windows_registry::Result<bool> {
+    let key = windows_registry::LOCAL_MACHINE.open(r"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer")?;
+    let value: u32 = key.get_u32("NoDrives")?;
+    // NoDrives is a DWORD bitmask: bit 0 = A, bit 1 = B, ... bit 25 = Z
+    let bit = drive_letter.to_ascii_uppercase() as u8 - b'A' as u8;
+    Ok(value & (1u32 << bit) != 0)
+}
+
 pub fn is_dark_mode() -> bool {
     if crate::leopard_theme() {
         return false; // Leopard: o 10.5 não tinha modo escuro
