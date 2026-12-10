@@ -933,6 +933,22 @@ fn read_session(ses: &GlobalSystemMediaTransportControlsSession, cmds: Vec<(i32,
     }
     let key = format!("{}\x1f{}\x1f{}", out.title, out.artist, out.aumid);
     let new_track = key != *last_key;
+    if new_track && out.playing {
+        let title = out.title.clone();
+        let artist = out.artist.clone();
+        let aumid = out.aumid.clone();
+        show_peek(
+            Peek {
+                title: title,
+                sub: artist,
+                glyph: 0xEC4F,
+                color: col(0.35, 0.65, 1.0, 1.0),
+                click: Some(Box::new(move || shell::abrir(Some("open"), &aumid, "", "", SW_SHOWNORMAL))),
+                ola: false,
+            },
+            4000,
+        );
+    }
     let agora = anim::now();
     if out.len <= 1.0 {
         // #342: o KuGou manda o TimelineProperties zerado (nem duração, nem posição): o relógio da faixa passa a ser o
