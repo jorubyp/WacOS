@@ -1043,7 +1043,23 @@ fn read_session(ses: &GlobalSystemMediaTransportControlsSession, cmds: Vec<(i32,
         let (art, aw, ah, tint, gen) = (std::mem::take(&mut m.md.art), m.md.aw, m.md.ah, m.md.tint, m.md.art_gen);
         m.md = Media { art, aw, ah, tint, art_gen: gen, ..out.clone() };
     });
-    if out.has && settled {
+        if out.has && settled {
+        if new_track && out.playing {
+            let title = out.title.clone();
+            let artist = out.artist.clone();
+            let aumid = out.aumid.clone();
+            show_peek(
+                Peek {
+                    title: title,
+                    sub: artist,
+                    glyph: 0xEC4F,
+                    color: col(0.35, 0.65, 1.0, 1.0),
+                    click: Some(Box::new(move || shell::abrir(Some("open"), &aumid, "", "", SW_SHOWNORMAL))),
+                    ola: false,
+                },
+                4000,
+            );
+        }
         *last_key = key; // só trava a faixa com a capa resolvida
     }
     Ok(())
